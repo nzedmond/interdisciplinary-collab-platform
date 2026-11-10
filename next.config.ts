@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
       "node_modules/onnxruntime-node/bin/napi-v*/darwin/**",
       "node_modules/onnxruntime-node/bin/napi-v*/win32/**",
       "node_modules/onnxruntime-node/bin/napi-v*/linux/arm64/**",
+      // On Linux x64 (Vercel's build machines) onnxruntime-node's install script also
+      // downloads GPU providers (CUDA/TensorRT, hundreds of MB). Vercel has no GPU, and
+      // their size stops Vercel from grouping routes into a few functions, which breaks the
+      // Hobby plan's 12-function limit. `.npmrc` skips the download; this is the backstop.
+      "node_modules/onnxruntime-node/bin/napi-v*/linux/x64/libonnxruntime_providers_*",
       "node_modules/onnxruntime-web/**"
     ]
   },
