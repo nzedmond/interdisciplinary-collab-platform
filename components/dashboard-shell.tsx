@@ -8,6 +8,7 @@ import {
   Filter,
   LayoutDashboard,
   LogOut,
+  Settings,
   Plus,
   Search,
   ShieldCheck,
@@ -20,6 +21,7 @@ import { categories, departments } from "@/lib/data";
 import type { Application, Project, UserProfile } from "@/lib/types";
 import { useSavedProjects } from "@/lib/use-saved-projects";
 import { statusLabel } from "@/lib/utils";
+import { WithdrawApplicationButton } from "@/components/withdraw-application-button";
 
 type DashboardShellProps = {
   profile: UserProfile;
@@ -327,15 +329,24 @@ export function DashboardShell({ profile }: DashboardShellProps) {
                   </Link>
                   <p className="mt-1 text-sm text-ink/65">{profile.majorOrTitle || "Add your title in profile"}</p>
                 </div>
-                <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="focus-ring inline-flex items-center gap-1 rounded-md border border-ink/15 px-2 py-1 text-xs font-semibold text-ink/70 transition hover:border-coral hover:text-coral"
+                <div className="flex shrink-0 gap-2">
+                  <Link
+                    href="/settings"
+                    className="focus-ring inline-flex items-center gap-1 rounded-md border border-ink/15 px-2 py-1 text-xs font-semibold text-ink/70 transition hover:border-moss hover:text-moss"
                   >
-                    <LogOut className="h-3 w-3" />
-                    Sign out
-                  </button>
-                </form>
+                    <Settings className="h-3 w-3" />
+                    Settings
+                  </Link>
+                  <form action={logoutAction}>
+                    <button
+                      type="submit"
+                      className="focus-ring inline-flex items-center gap-1 rounded-md border border-ink/15 px-2 py-1 text-xs font-semibold text-ink/70 transition hover:border-coral hover:text-coral"
+                    >
+                      <LogOut className="h-3 w-3" />
+                      Sign out
+                    </button>
+                  </form>
+                </div>
               </div>
               {profile.skills.length === 0 ? (
                 <p className="mt-4 text-sm text-ink/60">
@@ -363,6 +374,17 @@ export function DashboardShell({ profile }: DashboardShellProps) {
                     <p className="mt-1 text-xs text-ink/60">
                       {statusLabel(application.status)} · {application.submittedAt}
                     </p>
+                    {application.status === "withdrawn" || application.status === "declined" ? null : (
+                      <WithdrawApplicationButton
+                        applicationId={application.id}
+                        projectTitle={application.projectTitle}
+                        onWithdrawn={() =>
+                          setApplications((current) =>
+                            current.map((item) => (item.id === application.id ? { ...item, status: "withdrawn" } : item))
+                          )
+                        }
+                      />
+                    )}
                   </div>
                 ))}
               </div>

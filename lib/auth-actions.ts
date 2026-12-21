@@ -14,7 +14,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 export type AuthFormState = {
   error?: string;
   // Echoed back so the form keeps what the user typed after an error.
-  values?: { name?: string; email?: string; department?: string; role?: string };
+  values?: { name?: string; email?: string; department?: string; role?: string; researchConsent?: boolean };
   // Set once a verification email has gone out: the form shows "check your inbox".
   verificationSentTo?: string;
   // Local development without an email server only: the link, shown on screen.
@@ -105,7 +105,8 @@ export async function signupAction(_state: AuthFormState, formData: FormData): P
   const password = String(formData.get("password") ?? "");
   const role = formData.get("role") === "faculty" ? "FACULTY" : "STUDENT";
   const department = String(formData.get("department") ?? "").trim();
-  const values = { name, email, department, role: role === "FACULTY" ? "faculty" : "student" };
+  const researchConsent = formData.get("researchConsent") === "on";
+  const values = { name, email, department, role: role === "FACULTY" ? "faculty" : "student", researchConsent };
 
   if (name.length < 2) {
     return { error: "Enter your full name.", values };
@@ -138,7 +139,8 @@ export async function signupAction(_state: AuthFormState, formData: FormData): P
       name,
       role,
       department: department || null,
-      passwordHash: await hashPassword(password)
+      passwordHash: await hashPassword(password),
+      researchConsent
     });
     return result.ok ? verificationState(email, result) : { error: rateLimitedMessage, values };
   } catch (error) {

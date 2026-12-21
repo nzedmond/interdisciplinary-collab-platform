@@ -71,7 +71,10 @@ ${end.html}`
   };
 }
 
-const decisionCopy: Record<Exclude<Application["status"], "submitted">, { subject: string; body: string }> = {
+// Statuses an owner can set that the applicant hears about.
+type Decision = Exclude<Application["status"], "submitted" | "withdrawn">;
+
+const decisionCopy: Record<Decision, { subject: string; body: string }> = {
   interview: {
     subject: "wants to talk about your application",
     body: "The project owner would like to talk with you about your application. Expect them to reach out by email, or contact them first."
@@ -90,7 +93,7 @@ export function buildDecisionEmail(input: {
   applicant: { email: string; name: string };
   owner: { name: string; email: string };
   project: { id: string; title: string };
-  status: Exclude<Application["status"], "submitted">;
+  status: Decision;
 }): OutgoingEmail {
   const copy = decisionCopy[input.status];
   const projectLink = `${appUrl()}/projects/${input.project.id}`;
@@ -166,7 +169,7 @@ export async function notifyOwnerOfApplication(applicationId: string) {
 
 // Tells an applicant the owner moved their application to a new status.
 export async function notifyApplicantOfDecision(applicationId: string, status: Application["status"]) {
-  if (status === "submitted") {
+  if (status === "submitted" || status === "withdrawn") {
     return;
   }
 
@@ -181,6 +184,47 @@ export async function notifyApplicantOfDecision(applicationId: string, status: A
       owner: application.project.owner,
       project: application.project,
       status
+    })
+  );
+}
+
+export function buildWithdrawalEmail(input: {
+  owner: { email: string; name: string };
+  applicant: { name: string };
+  project: { title: string };
+}): OutgoingEmail {
+  const link = `${appUrl()}/projects/mine`;
+  const end = footer("you posted this project");
+
+  return {
+    to: input.owner.email,
+    subject: `${input.applicant.name} withdrew their application to ${input.project.title}`,
+    text: [
+      `Hi ${input.owner.name},`,
+      "",
+      `${input.applicant.name} withdrew their application to your project "${input.project.title}". No action is needed.`,
+      "",
+      `Your projects: ${link}`
+    ].join("\n") + end.text,
+    html: `<p>Hi ${escapeHtml(input.owner.name)},</p>
+<p><strong>${escapeHtml(input.applicant.name)}</strong> withdrew their application to your project <strong>${escapeHtml(input.project.title)}</strong>. No action is needed.</p>
+<p><a href="${link}">Your projects</a></p>
+${end.html}`
+  };
+}
+
+// Tells a project owner an applicant withdrew.
+export async function notifyOwnerOfWithdrawal(applicationId: string) {
+  const application = await loadApplication(applicationId);
+  if (!application || !canEmail(application.project.owner)) {
+    return;
+  }
+
+  await sendEmail(
+    buildWithdrawalEmail({
+      owner: application.project.owner,
+      applicant: application.applicant,
+      project: application.project
     })
   );
 }

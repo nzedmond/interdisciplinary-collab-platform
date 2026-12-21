@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { appUrl, escapeHtml, isDevelopmentEmailFallback, sendEmail } from "@/lib/email";
 import { verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
+import { RESEARCH_CONSENT_VERSION } from "@/lib/research-consent";
 
 export const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 // At most this many verification emails per address per window (stops inbox flooding).
@@ -14,6 +15,8 @@ export type SignupDetails = {
   role: "STUDENT" | "FACULTY";
   department: string | null;
   passwordHash: string;
+  // Ticked the optional research opt-in.
+  researchConsent: boolean;
 };
 
 export type VerificationEmailResult =
@@ -106,6 +109,10 @@ export async function confirmSignup(token: string): Promise<ConfirmResult> {
     return { status: "already-verified", email: pending.email };
   }
 
+  const consent = pending.researchConsent
+    ? { researchConsentAt: new Date(), researchConsentVersion: RESEARCH_CONSENT_VERSION }
+    : {};
+
   await prisma.$transaction([
     existing
       ? // Claiming an account that exists without a password (e.g. a project owner added
@@ -116,7 +123,8 @@ export async function confirmSignup(token: string): Promise<ConfirmResult> {
             name: pending.name,
             department: existing.department ?? pending.department,
             passwordHash: pending.passwordHash,
-            emailVerifiedAt: new Date()
+            emailVerifiedAt: new Date(),
+            ...consent
           }
         })
       : prisma.user.create({
@@ -126,7 +134,8 @@ export async function confirmSignup(token: string): Promise<ConfirmResult> {
             role: pending.role,
             department: pending.department,
             passwordHash: pending.passwordHash,
-            emailVerifiedAt: new Date()
+            emailVerifiedAt: new Date(),
+            ...consent
           }
         }),
     // Other pending links for this address are now stale.
@@ -153,7 +162,8 @@ export async function resendForUnverifiedLogin(email: string, password: string) 
         name: pending.name,
         role: pending.role === "FACULTY" ? "FACULTY" : "STUDENT",
         department: pending.department,
-        passwordHash: pending.passwordHash
+        passwordHash: pending.passwordHash,
+        researchConsent: pending.researchConsent
       });
     }
   }

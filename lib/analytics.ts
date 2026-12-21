@@ -4,6 +4,7 @@ import { scoreProjectsForProfile } from "@/lib/match-service";
 import type { MatchableProject } from "@/lib/matching";
 import { isSyntheticEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import { isInStudy } from "@/lib/research-consent";
 
 // Seed and demo accounts are synthetic: analytics flags them, and they must not be
 // reported as research findings.
@@ -41,7 +42,7 @@ function rate(numerator: number, denominator: number) {
 }
 
 export async function getAnalytics() {
-  const [users, projects, applications] = await Promise.all([
+  const [allUsers, projects, allApplications] = await Promise.all([
     prisma.user.findMany({
       select: {
         id: true,
@@ -53,6 +54,7 @@ export async function getAnalytics() {
         experience: true,
         coursework: true,
         suspendedAt: true,
+        researchConsentAt: true,
         skills: { select: { skill: { select: { name: true } } } },
         interests: { select: { interest: { select: { name: true } } } }
       }
@@ -78,7 +80,12 @@ export async function getAnalytics() {
     })
   ]);
 
+  // Research consent: only people who opted in (and synthetic demo accounts) are
+  // analyzed. Projects stay as candidates for everyone, since listings are public to
+  // all signed-in users.
+  const users = allUsers.filter((user) => isInStudy(user, isSyntheticEmail));
   const usersById = new Map(users.map((user) => [user.id, user]));
+  const applications = allApplications.filter((application) => usersById.has(application.applicantId));
   const projectsById = new Map(projects.map((project) => [project.id, project]));
   const matchable = new Map<string, MatchableProject>(
     projects.map((project) => [
@@ -240,13 +247,17 @@ export async function getAnalytics() {
     { status: "submitted", label: "Submitted (awaiting review)", count: statusCount("SUBMITTED") },
     { status: "interview", label: "Interviewing", count: statusCount("INTERVIEW") },
     { status: "accepted", label: "Accepted", count: statusCount("ACCEPTED") },
-    { status: "declined", label: "Declined", count: statusCount("DECLINED") }
+    { status: "declined", label: "Declined", count: statusCount("DECLINED") },
+    { status: "withdrawn", label: "Withdrawn by applicant", count: statusCount("WITHDRAWN") }
   ];
 
   return {
     generatedAt: new Date().toISOString(),
     syntheticAccounts: users.filter((user) => isSyntheticEmail(user.email)).length,
     totalAccounts: users.length,
+    // Everyone, in or out of the study, so the share who opted in is visible.
+    allAccounts: allUsers.length,
+    consentedAccounts: allUsers.filter((user) => user.researchConsentAt !== null).length,
     syntheticApplications: rows.filter((row) => row.synthetic).length,
     participation,
     departmentNetwork,

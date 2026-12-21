@@ -48,6 +48,10 @@ export async function PATCH(request: Request, { params }: ApplicationRouteContex
     return errorResponse(403, "You do not have permission to update this application.");
   }
 
+  if (applicationContext.status === "WITHDRAWN") {
+    return errorResponse(409, "The applicant withdrew this application.");
+  }
+
   const parsedBody = await parseJsonBody<{ status?: unknown }>(request);
   if (!parsedBody.ok) {
     return parsedBody.response;

@@ -47,7 +47,8 @@ function ApplicantCounts({ applications }: { applications: OwnedProjectApplicati
     `${applications.length} total`,
     count("submitted") ? `${count("submitted")} new` : null,
     count("interview") ? `${count("interview")} interviewing` : null,
-    count("accepted") ? `${count("accepted")} accepted` : null
+    count("accepted") ? `${count("accepted")} accepted` : null,
+    count("withdrawn") ? `${count("withdrawn")} withdrawn` : null
   ].filter(Boolean);
 
   return <span className="text-xs font-normal text-ink/55">· {parts.join(" · ")}</span>;

@@ -17,7 +17,8 @@ const statusStyles: Record<Status, string> = {
   submitted: "bg-blue/10 text-blue",
   interview: "bg-gold/20 text-ink",
   accepted: "bg-moss/15 text-moss",
-  declined: "bg-coral/10 text-coral"
+  declined: "bg-coral/10 text-coral",
+  withdrawn: "bg-ink/10 text-ink/60"
 };
 
 const actions: { status: Status; label: string; icon: typeof Check; className: string }[] = [
@@ -60,6 +61,8 @@ export function ApplicantDecision({ applicationId, initialStatus, onStatusChange
 
   // A decided application only offers "Undo" (back to submitted) to avoid accidental flips.
   const isDecided = status === "accepted" || status === "declined";
+  // Only the applicant can withdraw or re-apply; the owner just sees it.
+  const isWithdrawn = status === "withdrawn";
 
   return (
     <div className="flex flex-col items-end gap-2">
@@ -67,7 +70,7 @@ export function ApplicantDecision({ applicationId, initialStatus, onStatusChange
         <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", statusStyles[status])} aria-live="polite">
           {statusLabel(status)}
         </span>
-        {isDecided ? (
+        {isWithdrawn ? null : isDecided ? (
           <button
             type="button"
             disabled={pendingStatus !== null}

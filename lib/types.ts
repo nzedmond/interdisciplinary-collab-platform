@@ -49,7 +49,7 @@ export type Application = {
   id: string;
   projectTitle: string;
   applicantName: string;
-  status: "submitted" | "interview" | "accepted" | "declined";
+  status: "submitted" | "interview" | "accepted" | "declined" | "withdrawn";
   submittedAt: string;
 };
 

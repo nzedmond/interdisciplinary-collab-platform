@@ -73,6 +73,12 @@ export default async function AnalyticsPage() {
           messages).
         </p>
 
+        <p className="mt-4 rounded-md border border-ink/10 bg-paper px-4 py-3 text-sm leading-6 text-ink/75">
+          <strong>Research consent:</strong> {analytics.consentedAccounts} of {analytics.allAccounts} accounts opted in. Only
+          their activity (plus synthetic demo accounts) is counted here and in the CSV export. People can opt in or out at any
+          time in Settings.
+        </p>
+
         {analytics.syntheticAccounts > 0 ? (
           <p className="mt-4 flex gap-2 rounded-md border border-gold/40 bg-gold/10 px-4 py-3 text-sm leading-6 text-ink">
             <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-gold" />

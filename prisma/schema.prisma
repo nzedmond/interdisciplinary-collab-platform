@@ -28,6 +28,9 @@ enum ApplicationStatus {
   INTERVIEW
   ACCEPTED
   DECLINED
+  // The applicant took the application back. Kept (not deleted) so analytics still
+  // sees the interest; owners can't change it, and re-applying resets it.
+  WITHDRAWN
 }
 
 model User {
@@ -38,6 +41,10 @@ model User {
   emailVerifiedAt DateTime?
   // Set when the password is reset. Sessions that started before it are ended.
   passwordChangedAt DateTime?
+  // Opt-in to research use of this person's activity. Null means not in the study.
+  researchConsentAt      DateTime?
+  // Which consent text they agreed to (lib/research-consent.ts).
+  researchConsentVersion String?
   name           String
   role           Role          @default(STUDENT)
   department     String?
@@ -177,6 +184,8 @@ model PendingSignup {
   role         Role     @default(STUDENT)
   department   String?
   passwordHash String
+  // Ticked the research opt-in on the sign-up form; applied when the email is confirmed.
+  researchConsent Boolean @default(false)
   expiresAt    DateTime
   createdAt    DateTime @default(now())
 

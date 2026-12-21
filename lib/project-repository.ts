@@ -33,6 +33,10 @@ function mapApplicationStatus(status: string): Application["status"] {
     return "declined";
   }
 
+  if (status === "WITHDRAWN") {
+    return "withdrawn";
+  }
+
   return "submitted";
 }
 
@@ -47,6 +51,10 @@ function toDatabaseApplicationStatus(status: Application["status"]) {
 
   if (status === "declined") {
     return "DECLINED";
+  }
+
+  if (status === "withdrawn") {
+    return "WITHDRAWN";
   }
 
   return "SUBMITTED";
@@ -586,6 +594,17 @@ export async function createApplication(input: {
   });
 }
 
+// The applicant takes back their own application. Returns false if it isn't theirs or
+// was already withdrawn. Re-applying later (createApplication) resets it to submitted.
+export async function withdrawOwnApplication(applicationId: string, userId: string) {
+  const { count } = await prisma.application.updateMany({
+    where: { id: applicationId, applicantId: userId, status: { not: "WITHDRAWN" } },
+    data: { status: "WITHDRAWN" }
+  });
+
+  return count === 1;
+}
+
 export async function getApplicationsForCurrentUser(userId: string) {
   const applications = await prisma.application.findMany({
     where: {
@@ -757,13 +776,15 @@ export async function getApplicationsToOwnerFromApplicant(ownerId: string, appli
 }
 
 // The viewer's own application to a project, if any (for the project page).
+// The viewer's live application to a project. A withdrawn one counts as none, so they
+// can apply again.
 export async function getViewerApplication(projectId: string, userId: string) {
   const application = await prisma.application.findUnique({
     where: { projectId_applicantId: { projectId, applicantId: userId } },
     select: { status: true, createdAt: true }
   });
 
-  return application
+  return application && application.status !== "WITHDRAWN"
     ? { status: mapApplicationStatus(application.status), submittedAt: application.createdAt.toISOString().slice(0, 10) }
     : null;
 }

@@ -5,6 +5,7 @@ import { CheckCircle2, LogIn, MailCheck, UserPlus } from "lucide-react";
 import { useActionState } from "react";
 import { loginAction, signupAction, type AuthFormState } from "@/lib/auth-actions";
 import { departments } from "@/lib/data";
+import { researchConsentSummary } from "@/lib/research-consent";
 
 type AuthFormProps = {
   mode: "login" | "signup";
@@ -126,6 +127,23 @@ export function AuthForm({ mode, callbackUrl, notice }: AuthFormProps) {
                     ))}
                   </select>
                 </label>
+
+                <label className="flex gap-2 rounded-md border border-ink/10 bg-paper p-3 text-sm leading-5 text-ink/80">
+                  <input
+                    // Remount so the echoed value is applied after React resets the form.
+                    key={`consent-${JSON.stringify(state)}`}
+                    type="checkbox"
+                    name="researchConsent"
+                    defaultChecked={state.values?.researchConsent ?? false}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-moss"
+                  />
+                  <span>
+                    {researchConsentSummary}{" "}
+                    <Link href="/privacy#research" target="_blank" className="font-semibold text-moss hover:underline">
+                      What this means
+                    </Link>
+                  </span>
+                </label>
               </>
             ) : null}
   
@@ -145,6 +163,16 @@ export function AuthForm({ mode, callbackUrl, notice }: AuthFormProps) {
               {isSignup ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
               {isPending ? "Please wait…" : isSignup ? "Create account" : "Sign in"}
             </button>
+
+            {isSignup ? (
+              <p className="text-center text-xs leading-5 text-ink/60">
+                By creating an account you agree to how we handle your information, described in the{" "}
+                <Link href="/privacy" target="_blank" className="font-semibold text-moss hover:underline">
+                  privacy notice
+                </Link>
+                .
+              </p>
+            ) : null}
           </form>
         )}
 

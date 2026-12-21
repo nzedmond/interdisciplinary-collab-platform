@@ -98,23 +98,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
         });
 
-        // Ends the session (the user is signed out) once an admin suspends them.
-        if (dbUser?.suspendedAt) {
+        // Ends the session (the user is signed out) once an admin suspends them, or once
+        // the account is deleted.
+        if (!dbUser || dbUser.suspendedAt) {
           return null;
         }
 
         // Ends sessions that began before the password was reset (e.g. on a device the
         // person no longer controls). Sessions from before this check existed have no
         // signedInAt and count as older.
-        if (dbUser?.passwordChangedAt && (token.signedInAt ?? 0) < dbUser.passwordChangedAt.getTime()) {
+        if (dbUser.passwordChangedAt && (token.signedInAt ?? 0) < dbUser.passwordChangedAt.getTime()) {
           return null;
         }
 
-        if (dbUser) {
-          token.sub = dbUser.id;
-          token.name = dbUser.name;
-          token.role = toSessionRole(dbUser.role);
-        }
+        token.sub = dbUser.id;
+        token.name = dbUser.name;
+        token.role = toSessionRole(dbUser.role);
       }
 
       return token;

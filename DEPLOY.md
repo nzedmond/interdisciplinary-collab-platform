@@ -42,6 +42,7 @@ Campus mail filters can be strict. After deploying, send yourself a test sign-up
    | `AUTH_URL` | Your production URL, e.g. `https://collab-commons.vercel.app` (fill in after the first deploy if you don't know it yet, then redeploy) |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | From step 2 |
    | `EMAIL_FROM` | e.g. `Collab Commons <you@your-sender-address>` (must be the sender your provider verified) |
+   | `CONTACT_EMAIL` | Where people send privacy questions; shown on `/privacy` |
 
 4. **Deploy.** The first build applies all migrations to the empty Neon database.
 5. Under **Settings → Functions**, set the function region to match Neon's region (fewer round trips).

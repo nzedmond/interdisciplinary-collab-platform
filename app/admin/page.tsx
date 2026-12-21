@@ -75,7 +75,7 @@ export default async function AdminPage() {
           <Stat
             label="Applications"
             value={overview.applications.total}
-            detail={`${overview.applications.submitted} new · ${overview.applications.interview} interviewing · ${overview.applications.accepted} accepted · ${overview.applications.declined} declined`}
+            detail={`${overview.applications.submitted} new · ${overview.applications.interview} interviewing · ${overview.applications.accepted} accepted · ${overview.applications.declined} declined · ${overview.applications.withdrawn} withdrawn`}
           />
         </div>
       </section>

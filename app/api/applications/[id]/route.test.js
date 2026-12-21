@@ -117,4 +117,19 @@ describe("PATCH /api/applications/[id]", () => {
     expect(response.status).toBe(200);
     expect(notifyApplicantOfDecision).not.toHaveBeenCalled();
   });
+
+  it("refuses to change an application the applicant withdrew", async () => {
+    vi.mocked(getSessionUserId).mockResolvedValue("user-1");
+    vi.mocked(getApplicationAuthorizationContext).mockResolvedValue({
+      id: "application-1",
+      status: "WITHDRAWN",
+      project: { ownerId: "user-1" }
+    });
+
+    const response = await PATCH(patchRequest({ status: "accepted" }), context);
+
+    expect(response.status).toBe(409);
+    expect(updateOwnedProjectApplicationStatus).not.toHaveBeenCalled();
+    expect(notifyApplicantOfDecision).not.toHaveBeenCalled();
+  });
 });

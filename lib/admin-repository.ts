@@ -66,7 +66,8 @@ export async function getAdminOverview() {
       submitted: applications.SUBMITTED ?? 0,
       interview: applications.INTERVIEW ?? 0,
       accepted: applications.ACCEPTED ?? 0,
-      declined: applications.DECLINED ?? 0
+      declined: applications.DECLINED ?? 0,
+      withdrawn: applications.WITHDRAWN ?? 0
     }
   };
 }
