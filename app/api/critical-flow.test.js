@@ -39,6 +39,12 @@ vi.mock("@/lib/session-user", () => ({
   getSessionUserId: vi.fn(async () => activeUserId)
 }));
 
+vi.mock("@/lib/notifications", () => ({
+  notifyInBackground: vi.fn(),
+  notifyOwnerOfApplication: vi.fn(),
+  notifyApplicantOfDecision: vi.fn()
+}));
+
 vi.mock("@/lib/project-repository", () => ({
   createProject: vi.fn(async (input, userId) => {
     projectCounter += 1;

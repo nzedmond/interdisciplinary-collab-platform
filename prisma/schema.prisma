@@ -36,6 +36,8 @@ model User {
   passwordHash   String?
   // Set when the person proves they own the email address. Sign-in requires it.
   emailVerifiedAt DateTime?
+  // Set when the password is reset. Sessions that started before it are ended.
+  passwordChangedAt DateTime?
   name           String
   role           Role          @default(STUDENT)
   department     String?
@@ -56,6 +58,7 @@ model User {
   ownedProjects  Project[]     @relation("ProjectOwner")
   applications   Application[]
   savedProjects  SavedProject[]
+  passwordResets PasswordResetToken[]
 }
 
 model Skill {
@@ -178,4 +181,16 @@ model PendingSignup {
   createdAt    DateTime @default(now())
 
   @@index([email])
+}
+
+// A "forgot password" link. Only a SHA-256 hash of the emailed token is stored, and
+// all of a user's tokens are deleted once any one of them is used.
+model PasswordResetToken {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

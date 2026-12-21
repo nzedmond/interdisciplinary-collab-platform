@@ -19,6 +19,21 @@ export class EmailNotConfiguredError extends Error {
   }
 }
 
+// Absolute base URL for links in emails.
+export function appUrl() {
+  return (process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
+export function escapeHtml(text: string) {
+  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+// Seed and demo accounts use example.edu addresses. Nothing is emailed to them, and
+// analytics flags them as synthetic.
+export function isSyntheticEmail(email: string) {
+  return /@([a-z0-9-]+\.)*example\.edu$/i.test(email);
+}
+
 export function isSmtpConfigured() {
   return Boolean(process.env.SMTP_HOST);
 }

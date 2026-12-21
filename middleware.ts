@@ -1,6 +1,6 @@
 import NextAuth from "next-auth";
 
-// Page-level guard: every page except /login and /signup needs a session.
+// Page-level guard: every page except sign-in, sign-up, and the email-link pages needs a session.
 // API routes are excluded here because each one checks the session itself and
 // returns a JSON 401 (covered by the route tests).
 // This instance only decodes the session cookie; it must stay edge-safe, so it
@@ -20,5 +20,5 @@ const { auth } = NextAuth({
 export default auth;
 
 export const config = {
-  matcher: ["/((?!api|login|signup|verify-email|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp)$).*)"]
+  matcher: ["/((?!api|login|signup|verify-email|forgot-password|reset-password|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp)$).*)"]
 };

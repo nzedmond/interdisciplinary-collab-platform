@@ -4,6 +4,7 @@ import {
   getProjectAuthorizationContext
 } from "@/lib/project-repository";
 import { errorResponse, parseJsonBody, requireTrimmedString } from "@/lib/api";
+import { notifyInBackground, notifyOwnerOfApplication } from "@/lib/notifications";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getSessionUserId } from "@/lib/session-user";
 
@@ -87,6 +88,8 @@ export async function POST(request: Request, { params }: ApplicationRouteContext
   if (!application) {
     return errorResponse(404, "Project not found.");
   }
+
+  notifyInBackground("new application", () => notifyOwnerOfApplication(application.id));
 
   return NextResponse.json({ application }, { status: 201 });
 }

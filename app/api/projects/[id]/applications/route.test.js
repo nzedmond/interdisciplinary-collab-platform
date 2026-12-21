@@ -4,6 +4,11 @@ vi.mock("@/lib/session-user", () => ({
   getSessionUserId: vi.fn()
 }));
 
+vi.mock("@/lib/notifications", () => ({
+  notifyInBackground: vi.fn((_label, task) => task()),
+  notifyOwnerOfApplication: vi.fn(async () => {})
+}));
+
 vi.mock("@/lib/project-repository", () => ({
   createApplication: vi.fn(),
   getProjectAuthorizationContext: vi.fn()
@@ -12,6 +17,7 @@ vi.mock("@/lib/project-repository", () => ({
 import { POST } from "./route";
 import { createApplication, getProjectAuthorizationContext } from "@/lib/project-repository";
 import { getSessionUserId } from "@/lib/session-user";
+import { notifyOwnerOfApplication } from "@/lib/notifications";
 
 function postRequest(body) {
   return new Request("http://localhost/api/projects/project-1/applications", {
@@ -107,6 +113,7 @@ describe("POST /api/projects/[id]/applications", () => {
 
     expect(response.status).toBe(201);
     expect(body.application.id).toBe("application-1");
+    expect(notifyOwnerOfApplication).toHaveBeenCalledWith("application-1");
     expect(createApplication).toHaveBeenCalledWith(
       expect.objectContaining({
         projectId: "project-1",

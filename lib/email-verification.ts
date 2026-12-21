@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { isDevelopmentEmailFallback, sendEmail } from "@/lib/email";
+import { appUrl, escapeHtml, isDevelopmentEmailFallback, sendEmail } from "@/lib/email";
 import { verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 
@@ -22,14 +22,6 @@ export type VerificationEmailResult =
 
 export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
-}
-
-function appUrl() {
-  return (process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
-}
-
-function escapeHtml(text: string) {
-  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
 // Stores a pending sign-up and emails its confirmation link. Nothing about an existing

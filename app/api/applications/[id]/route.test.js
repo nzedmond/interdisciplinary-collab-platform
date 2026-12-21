@@ -4,6 +4,11 @@ vi.mock("@/lib/session-user", () => ({
   getSessionUserId: vi.fn()
 }));
 
+vi.mock("@/lib/notifications", () => ({
+  notifyInBackground: vi.fn((_label, task) => task()),
+  notifyApplicantOfDecision: vi.fn(async () => {})
+}));
+
 vi.mock("@/lib/project-repository", () => ({
   getApplicationAuthorizationContext: vi.fn(),
   updateOwnedProjectApplicationStatus: vi.fn()
@@ -11,6 +16,7 @@ vi.mock("@/lib/project-repository", () => ({
 
 import { PATCH } from "./route";
 import { getSessionUserId } from "@/lib/session-user";
+import { notifyApplicantOfDecision } from "@/lib/notifications";
 import {
   getApplicationAuthorizationContext,
   updateOwnedProjectApplicationStatus
@@ -74,6 +80,7 @@ describe("PATCH /api/applications/[id]", () => {
     vi.mocked(getSessionUserId).mockResolvedValue("user-1");
     vi.mocked(getApplicationAuthorizationContext).mockResolvedValue({
       id: "application-1",
+      status: "SUBMITTED",
       project: {
         ownerId: "user-1"
       }
@@ -93,5 +100,21 @@ describe("PATCH /api/applications/[id]", () => {
       "accepted",
       "user-1"
     );
+    expect(notifyApplicantOfDecision).toHaveBeenCalledWith("application-1", "accepted");
+  });
+
+  it("doesn't email the applicant when the status is unchanged", async () => {
+    vi.mocked(getSessionUserId).mockResolvedValue("user-1");
+    vi.mocked(getApplicationAuthorizationContext).mockResolvedValue({
+      id: "application-1",
+      status: "ACCEPTED",
+      project: { ownerId: "user-1" }
+    });
+    vi.mocked(updateOwnedProjectApplicationStatus).mockResolvedValue({ id: "application-1", status: "accepted" });
+
+    const response = await PATCH(patchRequest({ status: "accepted" }), context);
+
+    expect(response.status).toBe(200);
+    expect(notifyApplicantOfDecision).not.toHaveBeenCalled();
   });
 });

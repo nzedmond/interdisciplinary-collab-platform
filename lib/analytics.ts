@@ -2,13 +2,12 @@ import { createHash } from "node:crypto";
 import { averageRank, isCrossDepartment, percentileRank, summarizeRanks, type RankObservation } from "@/lib/analytics-metrics";
 import { scoreProjectsForProfile } from "@/lib/match-service";
 import type { MatchableProject } from "@/lib/matching";
+import { isSyntheticEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
-// Seed and demo accounts use example.edu addresses. They are synthetic, so analytics
-// flags them and they must not be reported as research findings.
-export function isSyntheticEmail(email: string) {
-  return /@([a-z0-9-]+\.)*example\.edu$/i.test(email);
-}
+// Seed and demo accounts are synthetic: analytics flags them, and they must not be
+// reported as research findings.
+export { isSyntheticEmail } from "@/lib/email";
 
 type Method = "semantic" | "keyword" | "hybrid";
 const methods: Method[] = ["semantic", "keyword", "hybrid"];

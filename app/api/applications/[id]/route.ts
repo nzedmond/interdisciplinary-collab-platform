@@ -4,6 +4,7 @@ import {
   updateOwnedProjectApplicationStatus
 } from "@/lib/project-repository";
 import { errorResponse, parseJsonBody, requireTrimmedString } from "@/lib/api";
+import { notifyApplicantOfDecision, notifyInBackground } from "@/lib/notifications";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getSessionUserId } from "@/lib/session-user";
 import type { Application } from "@/lib/types";
@@ -66,6 +67,11 @@ export async function PATCH(request: Request, { params }: ApplicationRouteContex
 
   if (!application) {
     return errorResponse(404, "Application not found.");
+  }
+
+  // Email the applicant only when the status actually changes.
+  if (applicationContext.status?.toLowerCase() !== application.status) {
+    notifyInBackground("application decision", () => notifyApplicantOfDecision(application.id, application.status));
   }
 
   return NextResponse.json({ application });

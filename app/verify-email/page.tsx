@@ -1,25 +1,11 @@
 import Link from "next/link";
 import { MailCheck, MailX } from "lucide-react";
+import { AuthShell as Shell } from "@/components/auth-shell";
 import { confirmEmailAction } from "./actions";
 
 type VerifyEmailPageProps = {
   searchParams: Promise<{ token?: string | string[]; status?: string | string[] }>;
 };
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-moss text-sm font-bold text-white">CC</div>
-        <div>
-          <p className="text-sm font-semibold text-ink">Collab Commons</p>
-          <p className="text-xs text-ink/60">Interdisciplinary project discovery</p>
-        </div>
-      </div>
-      <section className="rounded-lg border border-ink/10 bg-white/90 p-6 shadow-soft">{children}</section>
-    </main>
-  );
-}
 
 // Confirming takes a button press (a POST), not just opening the link: some school
 // email systems pre-open links to scan them, which would otherwise use up the link.

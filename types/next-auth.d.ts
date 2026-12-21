@@ -21,5 +21,7 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     role?: "student" | "faculty" | "admin";
+    // Milliseconds since epoch when this session was created by signing in.
+    signedInAt?: number;
   }
 }

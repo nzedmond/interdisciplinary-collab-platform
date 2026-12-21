@@ -83,6 +83,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.sub = user.id;
         token.role = user.role;
+        token.signedInAt = Date.now();
       }
 
       if (token.email) {
@@ -92,12 +93,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             id: true,
             name: true,
             role: true,
-            suspendedAt: true
+            suspendedAt: true,
+            passwordChangedAt: true
           }
         });
 
         // Ends the session (the user is signed out) once an admin suspends them.
         if (dbUser?.suspendedAt) {
+          return null;
+        }
+
+        // Ends sessions that began before the password was reset (e.g. on a device the
+        // person no longer controls). Sessions from before this check existed have no
+        // signedInAt and count as older.
+        if (dbUser?.passwordChangedAt && (token.signedInAt ?? 0) < dbUser.passwordChangedAt.getTime()) {
           return null;
         }
 

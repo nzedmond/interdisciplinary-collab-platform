@@ -204,6 +204,7 @@ export async function getApplicationAuthorizationContext(applicationId: string) 
     where: { id: applicationId },
     select: {
       id: true,
+      status: true,
       project: {
         select: {
           ownerId: true

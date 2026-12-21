@@ -6,7 +6,8 @@ type LoginPageProps = {
 
 const notices: Record<string, string> = {
   verified: "Email confirmed. Sign in to get started.",
-  "already-verified": "This email is already confirmed. Sign in with your password."
+  "already-verified": "This email is already confirmed. Sign in with your password.",
+  "password-reset": "Password changed. Sign in with your new password."
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {

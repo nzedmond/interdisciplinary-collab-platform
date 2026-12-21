@@ -1,11 +1,13 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { EmailNotConfiguredError } from "@/lib/email";
 import { resendForUnverifiedLogin, sendVerificationEmail, type VerificationEmailResult } from "@/lib/email-verification";
 import { hashPassword } from "@/lib/password";
+import { MIN_PASSWORD_LENGTH, requestPasswordReset, resetPassword } from "@/lib/password-reset";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -151,4 +153,72 @@ export async function signupAction(_state: AuthFormState, formData: FormData): P
 
 export async function logoutAction() {
   await signOut({ redirectTo: "/login" });
+}
+
+export type ForgotPasswordState = {
+  error?: string;
+  email?: string;
+  // Set once the request is handled. The page says "if an account exists, we sent a link"
+  // either way, so it never reveals whether the address has an account.
+  sentTo?: string;
+  devResetLink?: string;
+};
+
+export async function forgotPasswordAction(
+  _state: ForgotPasswordState,
+  formData: FormData
+): Promise<ForgotPasswordState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+
+  if (!email) {
+    return { error: "Enter your email address." };
+  }
+
+  const rateLimit = await rateLimitByClient("password-reset", 10);
+  if (!rateLimit.allowed) {
+    return { error: `Too many requests. Try again in ${rateLimit.retryAfterSeconds} seconds.`, email };
+  }
+
+  try {
+    const result = await requestPasswordReset(email);
+    return { sentTo: email, devResetLink: result.devLink };
+  } catch (error) {
+    if (error instanceof EmailNotConfiguredError) {
+      console.error(error.message);
+      return { error: "Password reset is unavailable because email isn't set up on this server. Contact an admin.", email };
+    }
+    console.error("[password-reset] reset email failed", error);
+    return { error: "We couldn't send the reset email. Try again in a few minutes.", email };
+  }
+}
+
+export type ResetPasswordState = { error?: string };
+
+export async function resetPasswordAction(
+  _state: ResetPasswordState,
+  formData: FormData
+): Promise<ResetPasswordState> {
+  const token = String(formData.get("token") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirmPassword") ?? "");
+
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` };
+  }
+
+  if (password !== confirm) {
+    return { error: "The two passwords don't match." };
+  }
+
+  const result = await resetPassword(token, password);
+
+  if (result.status === "weak-password") {
+    return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` };
+  }
+
+  if (result.status !== "reset") {
+    redirect(`/reset-password?status=${result.status}`);
+  }
+
+  redirect("/login?verified=password-reset");
 }
